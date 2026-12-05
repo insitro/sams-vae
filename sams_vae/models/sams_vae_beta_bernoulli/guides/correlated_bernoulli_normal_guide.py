@@ -122,17 +122,23 @@ class SAMSVAEBetaBernoulliCorrelatedBernoulliNormalGuide(nn.Module):
             torch.sigmoid(self.param_dict["q_mask_logits"])
         )
 
-        guide_samples["mask_probs"] = guide_distributions["q_mask_probs"].rsample(
-            (n_particles,)
-        )
+        if "mask_probs" in condition_values:
+            guide_samples["mask_probs"] = condition_values["mask_probs"]
+        else:
+            guide_samples["mask_probs"] = guide_distributions["q_mask_probs"].rsample(
+                (n_particles,)
+            )
 
         guide_distributions["q_mask"] = GumbelSoftmaxBernoulliStraightThrough(
             temperature=self.gs_temperature,
             logits=torch.logit(guide_samples["mask_probs"]),
         )
 
-        # already has n_particles from sampling mask_probs
-        guide_samples["mask"] = guide_distributions["q_mask"].rsample()
+        if "mask" in condition_values:
+            guide_samples["mask"] = condition_values["mask"]
+        else:
+            # already has n_particles from sampling mask_probs
+            guide_samples["mask"] = guide_distributions["q_mask"].rsample()
 
         # q(E|M)
         # provide mask and 1-hot encoding of perturbation index to embedding encoder

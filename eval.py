@@ -112,20 +112,27 @@ def evaluate_checkpoint(
 
 
 def get_ate_metrics(data_ate, model_ate):
-    metrics = {}
-    top_20_idx = np.argpartition(np.abs(data_ate.X.copy()), data_ate.shape[1] - 20)[
-        :, -20:
-    ]
+    observed = data_ate.X
+    predicted = model_ate.X
+    metrics = {
+        "ATE_pearsonr": np.nan,
+        "ATE_r2": np.nan,
+        "ATE_pearsonr_top20": np.nan,
+        "ATE_r2_top20": np.nan,
+    }
+    if observed.size < 2:
+        return metrics
 
-    x = data_ate.X.flatten()
-    y = model_ate.X.flatten()
-
+    x = observed.ravel()
+    y = predicted.ravel()
     metrics["ATE_pearsonr"] = pearsonr(x, y)[0]
     metrics["ATE_r2"] = r2_score(x, y)
 
     # evaluate correlation / R2 across top 20 DE genes per perturbation
-    x = np.take_along_axis(data_ate.X.copy(), top_20_idx, axis=-1).flatten()
-    y = np.take_along_axis(model_ate.X.copy(), top_20_idx, axis=-1).flatten()
+    n_top = min(20, observed.shape[1])
+    top_idx = np.argpartition(np.abs(observed), -n_top, axis=1)[:, -n_top:]
+    x = np.take_along_axis(observed, top_idx, axis=1).ravel()
+    y = np.take_along_axis(predicted, top_idx, axis=1).ravel()
 
     metrics["ATE_pearsonr_top20"] = pearsonr(x, y)[0]
     metrics["ATE_r2_top20"] = r2_score(x, y)

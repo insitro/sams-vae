@@ -293,7 +293,9 @@ class NormanOODCombinationDataModule(BaseNormanDataModule):
         num_test_combos = int(
             np.ceil(frac_combinations_test * len(combo_guide_identities))
         )
-        test_combos = combo_guide_identities[-num_test_combos:]
+        test_combos = combo_guide_identities[
+            len(combo_guide_identities) - num_test_combos :
+        ]
 
         # split combo cells
         # splitting is done before filtering by train / test combos to ensure that samples

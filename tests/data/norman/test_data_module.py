@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 from sams_vae.data.norman.data_module import (
     NormanDataEfficiencyDataModule,
@@ -7,6 +8,19 @@ from sams_vae.data.norman.data_module import (
 
 
 class TestNormanOODCombinationDataModule:
+    def test_zero_test_fraction_selects_no_combinations(self):
+        obs = pd.DataFrame(
+            {
+                "num_guides": [1] * 20 + [2] * 40,
+                "guide_identity": ["a"] * 20 + ["a+b"] * 20 + ["a+c"] * 20,
+            }
+        )
+        splits = NormanOODCombinationDataModule._get_split_labels(
+            obs, split_seed=0, frac_combinations_train=0.5, frac_combinations_test=0
+        )
+        assert not (splits == "test").any()
+        assert (splits == "train").any()
+
     def test_splits(self):
         # initialize dummy data module
         data_module = NormanOODCombinationDataModule(

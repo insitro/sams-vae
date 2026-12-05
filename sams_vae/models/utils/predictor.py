@@ -210,12 +210,12 @@ class PerturbationPlatedPredictor(nn.Module):
             _, model_samples = self.model(
                 D=D, condition_values=condition_values, n_particles=n_particles
             )
-            x_samples_list.append(model_samples["x"].detach().cpu().numpy().squeeze())
+            x_samples_list.append(model_samples["x"].squeeze(1).detach().cpu().numpy())
 
         x_samples = np.concatenate(x_samples_list)
         obs = pd.DataFrame(index=np.arange(x_samples.shape[0]))
         obs["perturbation_idx"] = np.repeat(np.arange(dosages.shape[0]), n_particles)
-        obs["particle_idx"] = np.tile(np.arange(dosages.shape[0]), n_particles)
+        obs["particle_idx"] = np.tile(np.arange(n_particles), dosages.shape[0])
         if perturbation_names is not None:
             obs["perturbation_name"] = np.array(perturbation_names)[
                 obs["perturbation_idx"].to_numpy()
@@ -295,9 +295,6 @@ class PerturbationPlatedPredictor(nn.Module):
         device = self._get_device()
         dosages_alt = dosages_alt.to(device)
         dosages_control = dosages_control.to(device)
-        if condition_values is not None:
-            for k in condition_values:
-                condition_values[k] = condition_values[k].to(device)
 
         average_treatment_effects = estimate_model_average_treatment_effect(
             model=self.model,
