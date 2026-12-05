@@ -120,24 +120,33 @@ class SAMSVAEBetaBernoulliMeanFieldBetaBernoulliNormalGuide(nn.Module):
             self.param_dict["q_mask_probs_beta"],
         )
 
-        guide_samples["mask_probs"] = guide_distributions["q_mask_probs"].rsample(
-            (n_particles,)
-        )
+        if "mask_probs" in condition_values:
+            guide_samples["mask_probs"] = condition_values["mask_probs"]
+        else:
+            guide_samples["mask_probs"] = guide_distributions["q_mask_probs"].rsample(
+                (n_particles,)
+            )
 
         guide_distributions["q_mask"] = GumbelSoftmaxBernoulliStraightThrough(
             temperature=self.gs_temperature,
             logits=torch.logit(guide_samples["mask_probs"]),
         )
 
-        # already has n_particles from sampling mask_probs
-        guide_samples["mask"] = guide_distributions["q_mask"].rsample()
+        if "mask" in condition_values:
+            guide_samples["mask"] = condition_values["mask"]
+        else:
+            # already has n_particles from sampling mask_probs
+            guide_samples["mask"] = guide_distributions["q_mask"].rsample()
 
         guide_distributions["q_E"] = Normal(
             self.param_dict["q_E_loc"],
             torch.exp(self.param_dict["q_E_log_scale"]) + self.var_eps,
         )
 
-        guide_samples["E"] = guide_distributions["q_E"].rsample((n_particles,))
+        if "E" in condition_values:
+            guide_samples["E"] = condition_values["E"]
+        else:
+            guide_samples["E"] = guide_distributions["q_E"].rsample((n_particles,))
 
         if X is not None and D is not None:
             # compute q(z_basal|x) if mean field encoder, q(z_basal | x, M, E) if not

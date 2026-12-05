@@ -10,4 +10,5 @@ class SAMSVAEBetaBernoulliPredictor(PerturbationPlatedPredictor):
             guide=guide,
             local_variables=["z_basal"],
             perturbation_plated_variables=["E", "mask_probs", "mask"],
+            dosage_independent_variables=["z_basal"],
         )

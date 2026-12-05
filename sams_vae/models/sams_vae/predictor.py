@@ -10,4 +10,5 @@ class SAMSVAEPredictor(PerturbationPlatedPredictor):
             guide=guide,
             local_variables=["z_basal"],
             perturbation_plated_variables=["E", "mask"],
+            dosage_independent_variables=["z_basal"],
         )

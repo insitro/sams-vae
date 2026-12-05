@@ -10,4 +10,5 @@ class ConditionalVAEPredictor(PerturbationPlatedPredictor):
             guide=guide,
             local_variables=["z"],
             perturbation_plated_variables=None,
+            dosage_independent_variables=["z"],
         )
